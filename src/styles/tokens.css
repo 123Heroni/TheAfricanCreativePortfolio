@@ -1,0 +1,32 @@
+:root {
+  /* Core palette from Claude Design portfolio */
+  --bg-canvas: #120E16;
+  --bg-surface: #1E1726;
+  --bg-film: #241E1A;
+  --ink-light: #F6F1E7;
+  --ink-muted: #CFC6BC;
+  --ink-dark: #120E16;
+
+  /* High-voltage signal accents */
+  --accent-yellow: #E8FF3A;
+  --accent-orange: #FF5A1F;
+  --accent-pink: #FF2D87;
+  --accent-blue: #2D3CFF;
+  --accent-teal: #00D1B2;
+
+  /* Hairlines */
+  --rule-light: rgba(246, 241, 231, 0.18);
+  --rule-strong: #F6F1E7;
+
+  /* Typography */
+  --font-display: "Anton", Impact, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brush: "Caveat Brush", cursive;
+
+  /* Layout & Motion */
+  --max-width: 1440px;
+  --gutter: clamp(16px, 4vw, 64px);
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --ease-rise: cubic-bezier(0.2, 0.9, 0.1, 1);
+}

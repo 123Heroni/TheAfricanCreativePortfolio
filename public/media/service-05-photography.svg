@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Event photography preview placeholder">
+  <rect width="800" height="600" fill="#1E1726"/>
+  <rect x="80" y="65" width="640" height="340" fill="#00D1B2" opacity="0.84"/>
+  <circle cx="400" cy="235" r="105" stroke="#120E16" stroke-width="14" fill="#E8FF3A"/>
+  <circle cx="400" cy="235" r="42" fill="#120E16"/>
+  <text x="70" y="470" fill="#F6F1E7" font-family="system-ui, sans-serif" font-size="30" font-weight="800">05 · EVENT PHOTOGRAPHY</text>
+  <text x="70" y="512" fill="#CFC6BC" font-family="system-ui, sans-serif" font-size="20">Swap /media/service-05-photography.jpg</text>
+</svg>

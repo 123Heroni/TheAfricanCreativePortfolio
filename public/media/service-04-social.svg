@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Short-form social video preview placeholder">
+  <rect width="800" height="600" fill="#1E1726"/>
+  <rect x="275" y="45" width="250" height="410" rx="8" fill="#2D3CFF"/>
+  <rect x="295" y="70" width="210" height="340" stroke="#E8FF3A" stroke-width="4" fill="#FF2D87" opacity="0.82"/>
+  <text x="342" y="255" fill="#E8FF3A" font-family="system-ui, sans-serif" font-size="56" font-weight="900">9:16</text>
+  <text x="70" y="505" fill="#F6F1E7" font-family="system-ui, sans-serif" font-size="30" font-weight="800">04 · VERTICAL SOCIAL CUT</text>
+  <text x="70" y="545" fill="#CFC6BC" font-family="system-ui, sans-serif" font-size="20">Swap /media/service-04-social.jpg</text>
+</svg>
