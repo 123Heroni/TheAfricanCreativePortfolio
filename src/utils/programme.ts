@@ -159,3 +159,109 @@ export function computeHoverCardPosition(
 
   return { x, y };
 }
+
+export type FrameLoadStage = 'waiting' | 'slow' | 'reveal' | 'done';
+
+export const SLOW_COUNTDOWN_THRESHOLD_MS = 450;
+export const SHUTTER_WIPE_DURATION_MS = 900;
+export const SHUTTER_SWAP_DELAY_MS = 340;
+export const DEMO_LOAD_BASE_MS = 2700;
+export const DEMO_LOAD_STAGGER_MS = 500;
+
+export function getDemoLoadDurationMs(index: number): number {
+  return DEMO_LOAD_BASE_MS + Math.max(0, index) * DEMO_LOAD_STAGGER_MS;
+}
+
+export function resolveInitialFrameStage({
+  isFiller,
+  isDemoMode,
+  reducedMotion,
+  alreadyComplete,
+}: {
+  isFiller: boolean;
+  isDemoMode: boolean;
+  reducedMotion: boolean;
+  alreadyComplete: boolean;
+}): FrameLoadStage {
+  if (reducedMotion) {
+    return alreadyComplete && !isFiller && !isDemoMode ? 'done' : 'waiting';
+  }
+  if (!isDemoMode && !isFiller && alreadyComplete) {
+    return 'reveal';
+  }
+  return 'waiting';
+}
+
+export function nextStageOnSlowTimeout(
+  current: FrameLoadStage,
+  reducedMotion: boolean,
+): FrameLoadStage {
+  if (reducedMotion) return current;
+  return current === 'waiting' ? 'slow' : current;
+}
+
+export function nextStageOnMediaReady(
+  current: FrameLoadStage,
+  reducedMotion: boolean,
+): FrameLoadStage {
+  if (reducedMotion) return 'done';
+  return current === 'waiting' || current === 'slow' ? 'reveal' : current;
+}
+
+export function getCountdownBeat(elapsedSinceSlowMs: number): 3 | 2 | 1 {
+  const beats: readonly (3 | 2 | 1)[] = [3, 2, 1];
+  const step = Math.floor(Math.max(0, elapsedSinceSlowMs) / 1000) % 3;
+  return beats[step];
+}
+
+export function isPreviewLoadingQueryActive(
+  search: string,
+  hash: string,
+): boolean {
+  const checkParams = (rawQuery: string) => {
+    const params = new URLSearchParams(rawQuery);
+    const val = params.get('previewLoading');
+    return val === '1' || val === 'true';
+  };
+
+  if (search && checkParams(search.startsWith('?') ? search.slice(1) : search)) {
+    return true;
+  }
+  const hashQueryIdx = hash.indexOf('?');
+  if (hashQueryIdx !== -1 && checkParams(hash.slice(hashQueryIdx + 1))) {
+    return true;
+  }
+  return false;
+}
+
+export function getMediaSrcSet(media?: MediaImage | null): string | undefined {
+  if (!media) return undefined;
+  const parts: string[] = [];
+  if (media.src800) parts.push(`${media.src800} 800w`);
+  if (media.src1600) parts.push(`${media.src1600} 1600w`);
+  return parts.length > 0 ? parts.join(', ') : undefined;
+}
+
+export type ShowreelQueueStep = 'ident' | 'reel';
+
+export function getShowreelPlaybackQueue(
+  hasIdentVideo: boolean,
+  hasReel: boolean,
+): ShowreelQueueStep[] {
+  const queue: ShowreelQueueStep[] = [];
+  if (hasIdentVideo) queue.push('ident');
+  if (hasReel) queue.push('reel');
+  return queue;
+}
+
+export function toggleTouchServiceNumber(
+  currentOpen: string | null,
+  tappedNumber: string,
+): string | null {
+  return currentOpen === tappedNumber ? null : tappedNumber;
+}
+
+export function getTapPeekLabel(isOpen: boolean): 'tap to close' | 'tap to peek' {
+  return isOpen ? 'tap to close' : 'tap to peek';
+}
+

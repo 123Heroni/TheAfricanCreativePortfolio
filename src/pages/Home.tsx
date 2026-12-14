@@ -10,12 +10,15 @@ import {
   uiCopy,
 } from '../content';
 import { Arrow } from '../components/Arrow';
+import { SelectedWorkFrame } from '../components/SelectedWorkFrame';
+import { ShowreelSlot } from '../components/ShowreelSlot';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { SkipLink } from '../components/SkipLink';
 import { WhatIMake } from '../components/WhatIMake';
 import {
   CINEMA_EASE,
+  HeadingSlide,
   ShutterReveal,
   Unveil,
   VIEWPORT_ONCE,
@@ -25,8 +28,9 @@ import {
 import {
   formatFocalPosition,
   formatProjectCount,
-  getProjectLeadImage,
+  getMediaSrcSet,
   getPublishedProjects,
+  isPreviewLoadingQueryActive,
 } from '../utils/programme';
 import {
   consumeHomeScrollPosition,
@@ -41,13 +45,17 @@ type HomeLocationState = {
 export function Home() {
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
-  const [showreelPlaying, setShowreelPlaying] = useState(false);
+  const [playShowreelSignal, setPlayShowreelSignal] = useState(0);
   const [watchPhase, setWatchPhase] = useState<'hidden' | 'bent' | 'settled'>(
     () => (shouldReduceMotion ? 'settled' : 'hidden'),
   );
 
   const publishedProjects = getPublishedProjects(projects);
   const projectCountPadded = String(publishedProjects.length).padStart(2, '0');
+  const previewLoading = isPreviewLoadingQueryActive(
+    window.location.search,
+    location.search || window.location.hash,
+  );
 
   useEffect(() => {
     if (shouldReduceMotion) {
@@ -103,7 +111,7 @@ export function Home() {
   };
 
   const handlePlayShowreel = () => {
-    setShowreelPlaying(true);
+    setPlayShowreelSignal((prev) => prev + 1);
     const el = document.getElementById('showreel');
     if (el) {
       el.scrollIntoView();
@@ -115,54 +123,59 @@ export function Home() {
       <SkipLink />
 
       <main id="content" tabIndex={-1} className="jx-main">
-        {/* HERO — Photo unveils first, text appears on image, CTA bounces, Watch showreel bends then straightens */}
+        {/* HERO — Obsidian left type + crimson studio silhouette on the right */}
         <section id="top" aria-label="Introduction" className="jx-hero">
           <SiteHeader overlay />
 
           <div aria-hidden="true" className="jx-hero__stage">
             <motion.div
               className="jx-hero__backdrop"
-              initial={{ opacity: 0.4 }}
+              initial={{ opacity: 0.45 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.75, ease: CINEMA_EASE }}
             />
-            {site.portrait && (
-              <motion.div
-                className="jx-hero__portrait-wrap"
-                initial={{ opacity: 0, scale: 1.05 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.78, ease: CINEMA_EASE }}
-              >
-                <img
-                  src={site.portrait.src}
-                  alt=""
-                  width={site.portrait.width}
-                  height={site.portrait.height}
-                  className="jx-hero__portrait-img"
-                  style={{ objectPosition: formatFocalPosition(site.portrait.focal) }}
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </motion.div>
-            )}
+            {(site.homeImage ?? site.portrait) && (() => {
+              const heroMedia = site.homeImage ?? site.portrait;
+              return (
+                <motion.div
+                  className="jx-hero__portrait-wrap"
+                  initial={{ opacity: 0, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.78, ease: CINEMA_EASE }}
+                >
+                  <img
+                    src={heroMedia.src}
+                    srcSet={getMediaSrcSet(heroMedia)}
+                    sizes="(max-width: 760px) 100vw, 62vw"
+                    alt=""
+                    width={heroMedia.width}
+                    height={heroMedia.height}
+                    className="jx-hero__portrait-img jx-hero-zoom"
+                    style={{ objectPosition: formatFocalPosition(heroMedia.focal) }}
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </motion.div>
+              );
+            })()}
             <div className="jx-hero__glaze" />
-            <div className="jx-hero__keylight" />
+            <div className="jx-hero__keylight jx-hero-glow" />
             <motion.div
               className="jx-hero__scrim"
-              initial={{ opacity: 0.25 }}
+              initial={shouldReduceMotion ? false : { opacity: 0.35 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.72, delay: 0.85, ease: CINEMA_EASE }}
+              transition={{ duration: 0.72, delay: 0.65, ease: CINEMA_EASE }}
             />
           </div>
 
           <div className="jx-hero__inner">
             <div className="jx-hero__bottom">
-              <div className="jx-hero__left">
+              <div className="jx-hero__story">
                 <motion.p
                   className="jx-kicker"
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.98, ease: CINEMA_EASE }}
+                  transition={{ duration: 0.55, delay: 0.92, ease: CINEMA_EASE }}
                 >
                   <span>{site.location}</span>
                   <span aria-hidden="true">·</span>
@@ -173,9 +186,9 @@ export function Home() {
                   <span className="jx-hero__line">
                     <motion.span
                       className="jx-hero__line-inner"
-                      initial={{ y: '120%', opacity: 0 }}
+                      initial={shouldReduceMotion ? false : { y: '120%', opacity: 0 }}
                       animate={{ y: '0%', opacity: 1 }}
-                      transition={{ duration: 0.72, delay: 1.08, ease: CINEMA_EASE }}
+                      transition={{ duration: 0.72, delay: 1.02, ease: CINEMA_EASE }}
                     >
                       Joshua
                     </motion.span>
@@ -183,31 +196,51 @@ export function Home() {
                   <span className="jx-hero__line">
                     <motion.span
                       className="jx-hero__line-inner"
-                      initial={{ y: '120%', opacity: 0 }}
+                      initial={shouldReduceMotion ? false : { y: '120%', opacity: 0 }}
                       animate={{ y: '0%', opacity: 1 }}
-                      transition={{ duration: 0.72, delay: 1.2, ease: CINEMA_EASE }}
+                      transition={{ duration: 0.72, delay: 1.14, ease: CINEMA_EASE }}
                     >
-                      Ajeigbe<span className="jx-hero__accent">.</span>
+                      Ajeigbe
+                      <motion.span
+                        className="jx-hero__accent-square"
+                        aria-hidden="true"
+                        initial={
+                          shouldReduceMotion
+                            ? false
+                            : { y: -38, opacity: 0, scale: 0.72 }
+                        }
+                        animate={{ y: 0, opacity: 1, scale: 1 }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : {
+                                type: 'spring',
+                                stiffness: 420,
+                                damping: 16,
+                                delay: 1.42,
+                              }
+                        }
+                      />
+                      <span className="sr-only">.</span>
                     </motion.span>
                   </span>
                 </h1>
-              </div>
 
-              <div className="jx-hero__right">
                 <motion.p
                   className="jx-hero__lead"
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.58, delay: 1.36, ease: CINEMA_EASE }}
+                  transition={{ duration: 0.58, delay: 1.32, ease: CINEMA_EASE }}
                 >
                   {site.introPrefix} <em>{site.introEmphasis}</em>{' '}
                   {site.introSuffix}
                 </motion.p>
+
                 <div className="jx-hero__actions">
                   <motion.div
                     initial={{ opacity: 0, y: 18, scale: 0.9 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.5, delay: 1.56, ease: CINEMA_EASE }}
+                    transition={{ duration: 0.5, delay: 1.5, ease: CINEMA_EASE }}
                   >
                     <motion.div
                       animate={{ y: [0, -9, 0, -4, 0] }}
@@ -258,76 +291,49 @@ export function Home() {
                   </motion.button>
                 </div>
               </div>
+
+              <motion.button
+                type="button"
+                className="jx-ring-btn"
+                aria-label="Play showreel — The African Creative"
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.65, delay: 1.48, ease: CINEMA_EASE }}
+                onClick={handlePlayShowreel}
+              >
+                <svg
+                  viewBox="0 0 200 200"
+                  className="spin jx-ring-btn__svg"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <path
+                      id="jx-hero-ring-path"
+                      d="M 100,100 m -76,0 a 76,76 0 1,1 152,0 a 76,76 0 1,1 -152,0"
+                    />
+                  </defs>
+                  <text className="jx-ring-btn__text">
+                    <textPath href="#jx-hero-ring-path" textLength="472">
+                      RESEARCH • SCRIPT • SHOOT • DIRECT • EDIT • DELIVER •{' '}
+                    </textPath>
+                  </text>
+                </svg>
+                <span className="jx-ring-btn__center" aria-hidden="true">
+                  <img
+                    src={site.studio.markSrc}
+                    alt=""
+                    width={52}
+                    height={52}
+                    className="jx-ring-btn__logo"
+                  />
+                </span>
+              </motion.button>
             </div>
           </div>
         </section>
 
-        {/* SHOWREEL SLOT WITH SHUTTER UNVEIL */}
-        <section id="showreel" aria-label="Showreel" className="jx-showreel-wrap">
-          <ShutterReveal className="jx-showreel-box">
-            {!showreelPlaying ? (
-              <button
-                type="button"
-                className="jx-showreel-poster"
-                aria-label="Play showreel preview"
-                onClick={() => setShowreelPlaying(true)}
-              >
-                <img
-                  src={site.showreel.poster.src}
-                  alt={site.showreel.poster.alt}
-                  width={site.showreel.poster.width}
-                  height={site.showreel.poster.height}
-                  className="jx-showreel-poster__img"
-                />
-                <span className="jx-rec-stamp flick" aria-hidden="true">
-                  <span className="jx-rec-stamp__dot" />
-                  <span>REC 00:00:00</span>
-                </span>
-                <span className="jx-showreel-poster__scrim">
-                  <motion.span
-                    className="jx-play-circle"
-                    aria-hidden="true"
-                    initial={{ scale: 0.85, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={VIEWPORT_ONCE}
-                    transition={{ duration: 0.5, delay: 0.22, ease: CINEMA_EASE }}
-                  >
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#E8FF3A">
-                      <path d="M7 4l13 8-13 8z" />
-                    </svg>
-                  </motion.span>
-                  <span className="jx-showreel-title">{uiCopy.showreelHeading}</span>
-                </span>
-              </button>
-            ) : (
-              <div className="jx-video-active">
-                <button
-                  type="button"
-                  className="jx-video-close"
-                  onClick={() => setShowreelPlaying(false)}
-                >
-                  {uiCopy.projectLabels.closePlayerLabel}
-                </button>
-                <video
-                  src={site.showreel.src}
-                  poster={site.showreel.poster.src}
-                  controls
-                  autoPlay
-                  loop
-                  playsInline
-                  preload="metadata"
-                />
-              </div>
-            )}
-          </ShutterReveal>
-          {site.showreel.isFiller && (
-            <Unveil delay={0.14} y={10}>
-              <p className="jx-slot-caption">
-                {uiCopy.showreelFillerPrompt}
-              </p>
-            </Unveil>
-          )}
-        </section>
+        {/* SHOWREEL SLOT WITH OPENING IDENT */}
+        <ShowreelSlot playSignal={playShowreelSignal} />
 
         {/* SINGLE WORKFLOW RIBBON */}
         <motion.div
@@ -352,36 +358,51 @@ export function Home() {
 
         {/* SELECTED WORK */}
         <section id="work" aria-labelledby="work-h" className="jx-work">
-          <motion.div
-            className="jx-work__head"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.6, ease: CINEMA_EASE }}
-          >
-            <h2 id="work-h" className="jx-work__h2">
-              {uiCopy.selectedWorkHeading}{' '}
-              <span className="jx-work__h2-serif">
-                {uiCopy.selectedWorkAccent}
-              </span>
-            </h2>
-            <p className="jx-work__count">
-              <span className="jx-work__count-num">{projectCountPadded}</span>
-              <span>{formatProjectCount(publishedProjects.length)}</span>
-            </p>
-          </motion.div>
+          <div className="jx-work__head">
+            <HeadingSlide>
+              <h2 id="work-h" className="jx-work__h2">
+                {uiCopy.selectedWorkHeading}{' '}
+                <span className="jx-work__h2-serif">
+                  {uiCopy.selectedWorkAccent}
+                </span>
+              </h2>
+            </HeadingSlide>
+            <Unveil delay={0.08}>
+              <p className="jx-work__count">
+                <span className="jx-work__count-num">{projectCountPadded}</span>
+                <span>{formatProjectCount(publishedProjects.length)}</span>
+              </p>
+            </Unveil>
+          </div>
 
           <div className="jx-work__list">
             {publishedProjects.map((project, index) => {
-              const leadImage = getProjectLeadImage(project);
               const isReversed = index % 2 === 1;
               return (
                 <motion.div
                   key={project.slug}
-                  initial="hidden"
+                  className="jx-work__row"
+                  initial={shouldReduceMotion ? false : 'hidden'}
                   whileInView="visible"
                   viewport={VIEWPORT_ONCE}
-                  variants={sequenceContainer}
+                  variants={{
+                    hidden: {
+                      opacity: 0,
+                      y: 28,
+                      rotate: isReversed ? 1.3 : -1.3,
+                    },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      rotate: 0,
+                      transition: {
+                        duration: 0.62,
+                        ease: CINEMA_EASE,
+                        staggerChildren: 0.085,
+                        delayChildren: 0.04,
+                      },
+                    },
+                  }}
                 >
                   <Link
                     to={`/work/${project.slug}`}
@@ -391,37 +412,18 @@ export function Home() {
                     <motion.div
                       className="proj__media-col"
                       variants={{
-                        hidden: { opacity: 0, clipPath: 'inset(6% 0% 6% 0%)', scale: 1.03 },
+                        hidden: { opacity: 0 },
                         visible: {
                           opacity: 1,
-                          clipPath: 'inset(0% 0% 0% 0%)',
-                          scale: 1,
-                          transition: { duration: 0.72, ease: CINEMA_EASE },
+                          transition: { duration: 0.25, ease: CINEMA_EASE },
                         },
                       }}
                     >
-                      <div
-                        className="frame"
-                        style={{ background: project.palette.bg }}
-                      >
-                        {leadImage && (
-                          <img
-                            src={leadImage.src}
-                            alt={leadImage.alt}
-                            width={leadImage.width}
-                            height={leadImage.height}
-                            loading="lazy"
-                            decoding="async"
-                            className="proj__still"
-                            style={{ objectPosition: formatFocalPosition(leadImage.focal) }}
-                          />
-                        )}
-                        {leadImage?.isFiller && (
-                          <span className="proj__slot-chip">
-                            {project.slotLabel}
-                          </span>
-                        )}
-                      </div>
+                      <SelectedWorkFrame
+                        project={project}
+                        index={index}
+                        previewLoading={previewLoading}
+                      />
                     </motion.div>
 
                     <motion.div
@@ -486,19 +488,27 @@ export function Home() {
         <section id="about" aria-labelledby="about-h" className="jx-about">
           <div className="jx-about__inner">
             <div className="jx-about__left">
-              <Unveil>
+              <HeadingSlide>
                 <h2 id="about-h" className="jx-about__h2">
                   {uiCopy.aboutHeading}
                 </h2>
-              </Unveil>
+              </HeadingSlide>
 
-              <ShutterReveal delay={0.1} className="jx-portrait-frame">
+              <ShutterReveal
+                delay={0.1}
+                tilt={1.6}
+                className="jx-portrait-frame"
+              >
                 {site.portrait && (
                   <img
                     src={site.portrait.src}
+                    srcSet={getMediaSrcSet(site.portrait)}
+                    sizes="(max-width: 760px) 300px, 400px"
                     alt={site.portrait.alt}
                     width={site.portrait.width}
                     height={site.portrait.height}
+                    loading="lazy"
+                    decoding="async"
                     className="jx-portrait-frame__img"
                     style={{ objectPosition: formatFocalPosition(site.portrait.focal) }}
                   />

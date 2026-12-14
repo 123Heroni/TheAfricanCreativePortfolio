@@ -5,14 +5,24 @@ import {
   computeHoverCardPosition,
   formatFocalPosition,
   formatProjectCount,
+  getCountdownBeat,
+  getDemoLoadDurationMs,
   getEmbedUrl,
+  getMediaSrcSet,
   getNextProject,
   getProjectBySlug,
   getProjectLeadImage,
   getPublishedProjects,
+  getShowreelPlaybackQueue,
+  getTapPeekLabel,
   hasProjectMedia,
+  isPreviewLoadingQueryActive,
+  nextStageOnMediaReady,
+  nextStageOnSlowTimeout,
+  resolveInitialFrameStage,
   sliceTypedHeadline,
   splitTitleAccent,
+  toggleTouchServiceNumber,
 } from './programme';
 
 test('getPublishedProjects returns all 4 published portfolio projects', () => {
@@ -51,8 +61,13 @@ test('getNextProject advances through published entries and wraps around', () =>
 });
 
 test('published projects, showreel, portrait, and Instagram CTA are wired cleanly', () => {
-  assert.ok(site.portrait?.src);
-  assert.ok(site.showreel?.src);
+  assert.equal(site.homeImage?.src, '/media/hero-bg-1600.webp');
+  assert.equal(site.homeImage?.src800, '/media/hero-bg-800.webp');
+  assert.ok(site.homeImage?.blurSrc?.startsWith('data:image/webp;base64,'));
+  assert.equal(site.portrait?.src, '/media/about-bg-1600.webp');
+  assert.equal(site.portrait?.src800, '/media/about-bg-800.webp');
+  assert.equal(site.showreel?.src, '/media/showreel.mp4');
+  assert.equal(site.showreel?.isFiller, false);
   assert.ok(
     site.profiles.some((profile) =>
       profile.url.includes('instagram.com/the_african_creative'),
@@ -64,22 +79,32 @@ test('published projects, showreel, portrait, and Instagram CTA are wired cleanl
   }
   const alevel = getProjectBySlug(projects, 'a-level-programme-photography');
   assert.ok(alevel);
-  assert.equal(alevel.lead?.src, '/media/project-04-alevel-1.jpg');
+  assert.equal(alevel.lead?.src, '/media/project-04-alevel-1-1600.webp');
+  assert.equal(alevel.lead?.src800, '/media/project-04-alevel-1-800.webp');
+  assert.ok(alevel.lead?.blurSrc?.startsWith('data:image/webp;base64,'));
   assert.equal(alevel.lead?.isFiller, false);
   assert.deepEqual(
     alevel.gallery.map((img) => img.src),
     [
-      '/media/project-04-alevel-1.jpg',
-      '/media/project-04-alevel-2.jpg',
-      '/media/project-04-alevel-3.jpg',
-      '/media/project-04-alevel-4.jpg',
+      '/media/project-04-alevel-1-1600.webp',
+      '/media/project-04-alevel-2-1600.webp',
+      '/media/project-04-alevel-3-1600.webp',
+      '/media/project-04-alevel-4-1600.webp',
     ],
   );
-  assert.ok(alevel.gallery.every((img) => img.isFiller === false));
+  assert.ok(alevel.gallery.every((img) => img.isFiller === false && Boolean(img.src800) && Boolean(img.blurSrc)));
 
   const report = getProjectBySlug(projects, 'bowen-university-report-film-2026');
   assert.equal(report?.film?.provider, 'youtube');
   assert.equal(report?.film?.id, 'G456wPGoCog');
+
+  const salome = getProjectBySlug(projects, 'salome-hope-foundation');
+  assert.equal(salome?.film?.provider, 'file');
+  assert.equal(salome?.film?.src, '/media/project-02-salome.mp4');
+  assert.equal(salome?.film?.isFiller, false);
+  assert.equal(salome?.lead?.src, '/media/service-03-nonprofit-800.webp');
+  assert.equal(salome?.film?.poster?.src, '/media/service-03-nonprofit-800.webp');
+  assert.equal(salome?.lead?.isFiller, false);
 
   const choir = getProjectBySlug(projects, 'bowen-university-choir-concert');
   assert.equal(choir?.film?.provider, 'youtube');
@@ -175,37 +200,49 @@ test('services carry exact captions, stickers, and previews for What I make hove
       caption: s.caption,
       sticker: s.sticker,
       src: s.preview.src,
+      videoSrc: s.previewVideo?.src,
+      videoDuration: s.previewVideo?.durationSeconds,
     })),
     [
       {
         title: 'Institutional and report films',
         caption: 'a whole year of work, up on the big screen',
         sticker: 'scripted!',
-        src: '/media/service-01-report.svg',
+        src: '/media/service-01-report-800.webp',
+        videoSrc: undefined,
+        videoDuration: undefined,
       },
       {
         title: 'Event and concert production',
         caption: 'lights up, choir on, cameras rolling',
         sticker: 'live!',
-        src: '/media/service-02-concert.svg',
+        src: '/media/service-02-concert-800.webp',
+        videoSrc: undefined,
+        videoDuration: undefined,
       },
       {
         title: 'Nonprofit programme stories',
         caption: 'out in the community, telling it straight',
         sticker: 'with heart',
-        src: '/media/service-03-nonprofit.svg',
+        src: '/media/service-03-nonprofit-800.webp',
+        videoSrc: undefined,
+        videoDuration: undefined,
       },
       {
         title: 'Short-form social video',
         caption: 'shot vertical, cut for the scroll',
-        sticker: '9:16',
-        src: '/media/service-04-social.svg',
+        sticker: '5 sec clip',
+        src: '/media/service-04-social-800.webp',
+        videoSrc: '/media/service-04-social-clip.mp4',
+        videoDuration: 5,
       },
       {
         title: 'Event photography',
         caption: 'flash! edited and delivered on deadline',
         sticker: 'click',
-        src: '/media/service-05-photography.svg',
+        src: '/media/service-05-photography-800.webp',
+        videoSrc: undefined,
+        videoDuration: undefined,
       },
     ],
   );
@@ -225,3 +262,72 @@ test('computeHoverCardPosition flips left and clamps cleanly inside viewport edg
   const nearBottom = computeHoverCardPosition(200, 895, 1440, 900);
   assert.equal(nearBottom.y, 900 - 272 - 16);
 });
+
+test('SelectedWorkFrame state machine transitions cleanly for fast, slow, demo, and reduced-motion loads', () => {
+  assert.equal(
+    resolveInitialFrameStage({
+      isFiller: false,
+      isDemoMode: false,
+      reducedMotion: false,
+      alreadyComplete: true,
+    }),
+    'reveal',
+  );
+  assert.equal(
+    resolveInitialFrameStage({
+      isFiller: false,
+      isDemoMode: false,
+      reducedMotion: true,
+      alreadyComplete: true,
+    }),
+    'done',
+  );
+  assert.equal(nextStageOnSlowTimeout('waiting', false), 'slow');
+  assert.equal(nextStageOnSlowTimeout('waiting', true), 'waiting');
+  assert.equal(nextStageOnMediaReady('waiting', false), 'reveal');
+  assert.equal(nextStageOnMediaReady('slow', false), 'reveal');
+  assert.equal(nextStageOnMediaReady('waiting', true), 'done');
+
+  assert.equal(getCountdownBeat(0), 3);
+  assert.equal(getCountdownBeat(1050), 2);
+  assert.equal(getCountdownBeat(2100), 1);
+  assert.equal(getCountdownBeat(3050), 3);
+
+  assert.equal(getDemoLoadDurationMs(0), 2700);
+  assert.equal(getDemoLoadDurationMs(1), 3200);
+  assert.equal(getDemoLoadDurationMs(2), 3700);
+  assert.equal(getDemoLoadDurationMs(3), 4200);
+});
+
+test('isPreviewLoadingQueryActive and getMediaSrcSet parse query params and image variants cleanly', () => {
+  assert.equal(isPreviewLoadingQueryActive('?previewLoading=1', ''), true);
+  assert.equal(isPreviewLoadingQueryActive('', '#/?previewLoading=true'), true);
+  assert.equal(isPreviewLoadingQueryActive('', '#/'), false);
+
+  assert.equal(getMediaSrcSet(site.homeImage), '/media/hero-bg-800.webp 800w, /media/hero-bg-1600.webp 1600w');
+  assert.equal(getMediaSrcSet(site.portrait), '/media/about-bg-800.webp 800w, /media/about-bg-1600.webp 1600w');
+  assert.equal(getMediaSrcSet(projects[0].lead), undefined);
+});
+
+test('The African Creative studio mark, ident, and ident-first showreel queue are configured cleanly', () => {
+  assert.equal(site.studio.name, 'The African Creative');
+  assert.equal(site.studio.creditPrefix, 'A production of');
+  assert.equal(site.studio.markSrc, '/media/studio-logo-mark.png');
+  assert.equal(site.studio.ident.src, '/media/studio-ident.mp4');
+  assert.equal(site.studio.ident.posterSrc, '/media/studio-ident-poster.webp');
+  assert.equal(site.seo.ogImage, '/media/studio-logo.jpeg');
+
+  assert.deepEqual(getShowreelPlaybackQueue(true, true), ['ident', 'reel']);
+  assert.deepEqual(getShowreelPlaybackQueue(true, false), ['ident']);
+  assert.deepEqual(getShowreelPlaybackQueue(false, true), ['reel']);
+});
+
+test('touch service card toggle opens, switches, closes, and updates handwritten prompt', () => {
+  assert.equal(toggleTouchServiceNumber(null, '01'), '01');
+  assert.equal(toggleTouchServiceNumber('01', '01'), null);
+  assert.equal(toggleTouchServiceNumber('01', '04'), '04');
+
+  assert.equal(getTapPeekLabel(false), 'tap to peek');
+  assert.equal(getTapPeekLabel(true), 'tap to close');
+});
+

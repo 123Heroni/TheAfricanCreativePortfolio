@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Film, ProjectPalette } from '../content';
 import { uiCopy } from '../content';
-import { getEmbedUrl } from '../utils/programme';
+import { formatFocalPosition, getEmbedUrl } from '../utils/programme';
 
 type FilmPlayerProps = {
   film: Film;
@@ -20,10 +20,11 @@ export function FilmPlayer({
 }: FilmPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const embedUrl = getEmbedUrl(film);
+  const isVertical = film.poster.height > film.poster.width;
 
   if (playing) {
     return (
-      <div className="jx-proj-player-btn" style={{ background: '#120E16' }}>
+      <div className="jx-proj-player-btn" style={{ background: '#000000' }}>
         <div className="jx-video-active">
           <button
             type="button"
@@ -46,9 +47,14 @@ export function FilmPlayer({
               poster={film.poster.src}
               controls
               autoPlay
-              loop
+              loop={Boolean(film.isFiller)}
               playsInline
               preload="metadata"
+              style={
+                isVertical
+                  ? { objectFit: 'contain', backgroundColor: '#000000' }
+                  : undefined
+              }
             >
               {film.captionsSrc && (
                 <track kind="captions" src={film.captionsSrc} default />
@@ -75,6 +81,7 @@ export function FilmPlayer({
         height={film.poster.height}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        style={{ objectPosition: formatFocalPosition(film.poster.focal) }}
       />
       <span className="jx-proj-player-overlay">
         <span className="jx-proj-play-circle pulse">

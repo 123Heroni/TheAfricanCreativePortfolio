@@ -1,5 +1,8 @@
 export type MediaImage = {
   src: string;
+  src800?: string;
+  src1600?: string;
+  blurSrc?: string;
   alt: string;
   width: number;
   height: number;
@@ -50,6 +53,12 @@ export type Project = {
   published: boolean;
 };
 
+export type ServicePreviewVideo = {
+  src: string;
+  poster?: string;
+  durationSeconds?: number;
+};
+
 export type ServiceItem = {
   number: string;
   colorClass: string;
@@ -61,6 +70,7 @@ export type ServiceItem = {
   shadowColor: string;
   tilt: number;
   preview: MediaImage;
+  previewVideo?: ServicePreviewVideo;
 };
 
 export const site = {
@@ -81,22 +91,51 @@ export const site = {
   cvUrl: null as string | null,
   showreel: {
     provider: 'file',
-    src: '/media/showreel-filler.mp4',
+    src: '/media/showreel.mp4',
+    title: 'Joshua Ajeigbe · Showreel',
     poster: {
-      src: '/media/showreel-poster.svg',
-      alt: 'Filler showreel frame for Joshua Ajeigbe',
-      width: 1434,
-      height: 600,
-      isFiller: true,
+      src: '/media/studio-ident-poster.webp',
+      alt: 'The African Creative finished studio ident frame',
+      width: 1920,
+      height: 1080,
+      isFiller: false,
     },
-    durationLabel: '00:04',
-    isFiller: true,
+    durationLabel: '00:17',
+    isFiller: false,
   } as Film,
+  studio: {
+    name: 'The African Creative',
+    creditPrefix: 'A production of',
+    markSrc: '/media/studio-logo-mark.png',
+    markAlt: 'The African Creative studio mark',
+    previewSrc: '/media/studio-logo.jpeg',
+    ident: {
+      src: '/media/studio-ident.mp4',
+      posterSrc: '/media/studio-ident-poster.webp',
+      durationSeconds: 8,
+    },
+  },
+  homeImage: {
+    src: '/media/hero-bg-1600.webp',
+    src800: '/media/hero-bg-800.webp',
+    src1600: '/media/hero-bg-1600.webp',
+    blurSrc:
+      'data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAAAwBgCdASoYACQAPpU+l0mlo6IhOqgAsBKJQBg5hlzS2qeL6vWhS54KuXrTMRllsg6yRjCahSDWmJYAAP7p8vnhUltYiPrag7ZQXVR9Y/NE4WbL07m9pmN/KghjqD0jkOfQRK9/6oZ2G1GErAKvevk6ggGsmDUzHAl0wXg14jq/gcnH/0RQG255031vIw/zwmQjB8pV7rXfa+2y1jMZXsOcgOtzMKtasNRIcO6lhYXjOhxw1X6wX0c/w/uCxl4szSepUFGzqx8pkaP/cNhNQAAA',
+    alt: '',
+    width: 1600,
+    height: 2400,
+    focal: { x: 0.5, y: 0.17 },
+    isFiller: false,
+  } as MediaImage,
   portrait: {
-    src: '/assets/aistudio/raw___4_of_18__8dfbd3bc.jpg',
+    src: '/media/about-bg-1600.webp',
+    src800: '/media/about-bg-800.webp',
+    src1600: '/media/about-bg-1600.webp',
+    blurSrc:
+      'data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAAAwBwCdASoYACQAPt1oqlCopiOiqrgIARAbiUAXZnfN7ZaNGM8jTnj6gLInLjIVZFMO/emR7wiDbsWS3P194Yv4NQAA/fsmzTqXUdD0nI8+K1GJ6wmED3KEns8l8/m28mQwAnz5rdClsTyiBuu4EpgVDP96thBJeC6emjC027Lx6woZTQ82WjLCXVtLebfTbz5r3yUkVwLC/11QDcSREtnnIgnltM2HQzqEdjBKqjTGOj3+ltXlKbF33Fy0tP2/BpR7tWlh1ak0jZtjYw3fesy/jcKXD+l9u+KLN9WgjMaM+j1G8BP+Asp41uS1L0mGIvy9HIwU+2t8LghGAb5UB5Vl6QLZVqOSbq1Lf2NKQDbYGbp+wCJAJAg+wLgAAA==',
     alt: 'Portrait of Joshua Ajeigbe in dark pinstripe suit',
-    width: 2280,
-    height: 3406,
+    width: 1600,
+    height: 2390,
     focal: { x: 0.5, y: 0.14 },
     isFiller: false,
   } as MediaImage,
@@ -104,7 +143,7 @@ export const site = {
     title: 'Joshua Ajeigbe · Video producer and editor, Lagos',
     description:
       'Joshua Ajeigbe produces and edits institutional, nonprofit, event and social media films in Lagos, from research and scripting to the final cut.',
-    ogImage: '/assets/aistudio/raw___4_of_18__8dfbd3bc.jpg',
+    ogImage: '/media/studio-logo.jpeg',
   },
 };
 
@@ -121,7 +160,7 @@ export const navigation = {
 export const uiCopy = {
   heroPrimaryCta: 'View selected work',
   heroSecondaryCta: 'Email Joshua',
-  showreelHeading: 'Showreel slot',
+  showreelHeading: 'Play showreel',
   showreelFillerPrompt: "Filler video active · swap Joshua's showreel in src/content.ts",
   selectedWorkHeading: 'Selected',
   selectedWorkAccent: 'work',
@@ -188,11 +227,12 @@ export const services: ServiceItem[] = [
     shadowColor: '#FF5A1F',
     tilt: -3.5,
     preview: {
-      src: '/media/service-01-report.svg',
-      alt: 'Institutional and report film preview',
+      src: '/media/service-01-report-800.webp',
+      alt: 'Bowen Report title frame for institutional and report films',
       width: 800,
-      height: 600,
-      isFiller: true,
+      height: 450,
+      focal: { x: 0.5, y: 0.5 },
+      isFiller: false,
     },
   },
   {
@@ -206,11 +246,12 @@ export const services: ServiceItem[] = [
     shadowColor: '#FF2D87',
     tilt: 3,
     preview: {
-      src: '/media/service-02-concert.svg',
-      alt: 'Event and concert production preview',
+      src: '/media/service-02-concert-800.webp',
+      alt: 'Bowen University brass and string musicians performing in blue choir robes',
       width: 800,
-      height: 600,
-      isFiller: true,
+      height: 450,
+      focal: { x: 0.5, y: 0.35 },
+      isFiller: false,
     },
   },
   {
@@ -224,11 +265,12 @@ export const services: ServiceItem[] = [
     shadowColor: '#E8FF3A',
     tilt: -2.5,
     preview: {
-      src: '/media/service-03-nonprofit.svg',
-      alt: 'Nonprofit programme stories preview',
+      src: '/media/service-03-nonprofit-800.webp',
+      alt: 'The Journey of a Sickle Cell Student Warrior nonprofit film title frame',
       width: 800,
-      height: 600,
-      isFiller: true,
+      height: 916,
+      focal: { x: 0.48, y: 0.57 },
+      isFiller: false,
     },
   },
   {
@@ -237,16 +279,22 @@ export const services: ServiceItem[] = [
     title: 'Short-form social video',
     line: 'Planning, shooting and editing vertical videos for Instagram and other platforms.',
     caption: 'shot vertical, cut for the scroll',
-    sticker: '9:16',
+    sticker: '5 sec clip',
     stickerBg: '#E8FF3A',
     shadowColor: '#2D3CFF',
     tilt: 3.5,
     preview: {
-      src: '/media/service-04-social.svg',
-      alt: 'Short-form social video preview',
-      width: 800,
-      height: 600,
-      isFiller: true,
+      src: '/media/service-04-social-800.webp',
+      alt: 'Vertical social video frame featuring speaker outdoors',
+      width: 450,
+      height: 800,
+      focal: { x: 0.5, y: 0.34 },
+      isFiller: false,
+    },
+    previewVideo: {
+      src: '/media/service-04-social-clip.mp4',
+      poster: '/media/service-04-social-800.webp',
+      durationSeconds: 5,
     },
   },
   {
@@ -260,11 +308,12 @@ export const services: ServiceItem[] = [
     shadowColor: '#00D1B2',
     tilt: -3,
     preview: {
-      src: '/media/service-05-photography.svg',
-      alt: 'Event photography preview',
+      src: '/media/service-05-photography-800.webp',
+      alt: 'Dignitaries and guests gathered for an institutional event group photograph',
       width: 800,
-      height: 600,
-      isFiller: true,
+      height: 488,
+      focal: { x: 0.5, y: 0.48 },
+      isFiller: false,
     },
   },
 ];
@@ -311,6 +360,8 @@ export const projects: Project[] = [
     palette: { bg: '#FF5A1F', bg2: '#FF2D87', bg3: '#E8FF3A' },
     lead: {
       src: 'https://i.ytimg.com/vi/G456wPGoCog/maxresdefault.jpg',
+      blurSrc:
+        'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 9%22%3E%3Crect width=%2216%22 height=%229%22 fill=%22%23180c12%22/%3E%3Ccircle cx=%226%22 cy=%224%22 r=%225%22 fill=%22%23FF5A1F%22 fill-opacity=%220.68%22/%3E%3Ccircle cx=%2212%22 cy=%226%22 r=%224%22 fill=%22%23FF2D87%22 fill-opacity=%220.42%22/%3E%3C/svg%3E',
       alt: '2026 Bowen University Official Report Film thumbnail frame',
       width: 1280,
       height: 720,
@@ -354,28 +405,32 @@ export const projects: Project[] = [
       'Works with programme staff to turn community activities into stories',
     ],
     deliverable: 'An ongoing series of programme, campaign and outreach videos.',
-    slotLabel: 'Lead still: outreach video (filler)',
-    filmSlotLabel: 'Film slot: filler preview · swap outreach video in src/content.ts',
+    slotLabel: 'Programme & outreach reel',
     palette: { bg: '#E8FF3A', bg2: '#00D1B2', bg3: '#FF5A1F' },
     lead: {
-      src: '/media/project-02-salome.svg',
-      alt: 'Filler documentary frame for Salome Hope Foundation',
-      width: 1600,
-      height: 900,
-      isFiller: true,
+      src: '/media/service-03-nonprofit-800.webp',
+      blurSrc:
+        'data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASoYABsAPsFMoEsnpCMhsBgMAPAYCWkAAD7wIqMiAAD+9JDwcHC7T8HPrQfduhiIAAA=',
+      alt: 'The Journey of a Sickle Cell Student Warrior — Salome Hope Foundation title frame',
+      width: 800,
+      height: 916,
+      focal: { x: 0.48, y: 0.57 },
+      isFiller: false,
     },
     film: {
       provider: 'file',
-      src: '/media/project-02-filler.mp4',
+      src: '/media/project-02-salome.mp4',
+      title: 'Salome Hope Foundation · The Journey of a Sickle Cell Student Warrior',
       poster: {
-        src: '/media/project-02-salome.svg',
-        alt: 'Salome Hope Foundation filler poster frame',
-        width: 1600,
-        height: 900,
-        isFiller: true,
+        src: '/media/service-03-nonprofit-800.webp',
+        alt: 'The Journey of a Sickle Cell Student Warrior — Salome Hope Foundation title frame',
+        width: 800,
+        height: 916,
+        focal: { x: 0.48, y: 0.57 },
+        isFiller: false,
       },
-      durationLabel: '00:04',
-      isFiller: true,
+      durationLabel: '00:17',
+      isFiller: false,
     },
     gallery: [],
     clips: [],
@@ -406,6 +461,8 @@ export const projects: Project[] = [
     palette: { bg: '#FF2D87', bg2: '#2D3CFF', bg3: '#FF5A1F' },
     lead: {
       src: 'https://i.ytimg.com/vi/JNrnv2dac74/maxresdefault.jpg',
+      blurSrc:
+        'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 9%22%3E%3Crect width=%2216%22 height=%229%22 fill=%22%23160f1e%22/%3E%3Ccircle cx=%227%22 cy=%224%22 r=%225%22 fill=%22%23FF2D87%22 fill-opacity=%220.72%22/%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%224%22 fill=%22%232D3CFF%22 fill-opacity=%220.56%22/%3E%3C/svg%3E',
       alt: 'Hallelujah Chant — Bowen University Choir Concert 2026 film frame',
       width: 1280,
       height: 720,
@@ -478,44 +535,64 @@ export const projects: Project[] = [
     slotLabel: 'Photo sequence: 4 event photos',
     palette: { bg: '#00D1B2', bg2: '#2D3CFF', bg3: '#E8FF3A' },
     lead: {
-      src: '/media/project-04-alevel-1.jpg',
+      src: '/media/project-04-alevel-1-1600.webp',
+      src800: '/media/project-04-alevel-1-800.webp',
+      src1600: '/media/project-04-alevel-1-1600.webp',
+      blurSrc:
+        'data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAAAwBQCdASoYABIAPt1iq08opaQiKAqpEBuJQBhQO4Fv1mUF5WHYSg7ovhN3CkJt0mSBMAD+rYmtlqp5GwXXBkjkDiJzdUN/coE609bTFtaIITKWM38V1fKHx5XNB07zelCxdT8fJLoXNOXrHgHfXtdkcCaR7zCPYabIlApT+adZzQKWNqOkUKBAKOzqAHNU5Z7FbtAprlBGBzuJaF940n9+wKjU2JCRAPI3UelSW2FRNdQMjfhQdnBAossJVP3AG8QBNEUW1un09YrHBghj+fEWUTPDk24aMOstT7dqZGJRtJc6eaw2NgTSibTgj59lBiSRfCaGQ5IaQvvcEIuYAA==',
       alt: 'Bowen University A-Level Programme students gathered along the balcony railing',
-      width: 4462,
-      height: 3187,
+      width: 1600,
+      height: 1142,
       focal: { x: 0.5, y: 0.3 },
       isFiller: false,
     },
     film: null,
     gallery: [
       {
-        src: '/media/project-04-alevel-1.jpg',
+        src: '/media/project-04-alevel-1-1600.webp',
+        src800: '/media/project-04-alevel-1-800.webp',
+        src1600: '/media/project-04-alevel-1-1600.webp',
+        blurSrc:
+          'data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAAAwBQCdASoYABIAPt1iq08opaQiKAqpEBuJQBhQO4Fv1mUF5WHYSg7ovhN3CkJt0mSBMAD+rYmtlqp5GwXXBkjkDiJzdUN/coE609bTFtaIITKWM38V1fKHx5XNB07zelCxdT8fJLoXNOXrHgHfXtdkcCaR7zCPYabIlApT+adZzQKWNqOkUKBAKOzqAHNU5Z7FbtAprlBGBzuJaF940n9+wKjU2JCRAPI3UelSW2FRNdQMjfhQdnBAossJVP3AG8QBNEUW1un09YrHBghj+fEWUTPDk24aMOstT7dqZGJRtJc6eaw2NgTSibTgj59lBiSRfCaGQ5IaQvvcEIuYAA==',
         alt: '01 · A-Level Programme cohort portrait along the campus balcony',
-        width: 4462,
-        height: 3187,
+        width: 1600,
+        height: 1142,
         focal: { x: 0.5, y: 0.3 },
         isFiller: false,
       },
       {
-        src: '/media/project-04-alevel-2.jpg',
+        src: '/media/project-04-alevel-2-1600.webp',
+        src800: '/media/project-04-alevel-2-800.webp',
+        src1600: '/media/project-04-alevel-2-1600.webp',
+        blurSrc:
+          'data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAAAwBACdASoYABAAPt1apkyopSOiMAgBEBuJbAAD5aDQVo7lxLM24QVXdqAA/p75YzQqq4Nxew/bIXIrmsu+PxYFrIxlcOzlPdan8MhrO1GS/MmTFBtqUKw1JhG5qgcQCQH3TFhQLHIeGxnbou3vF2Ox/819kXSt1L98s5dmh0kHgvq9xntfD/LTCJCGQTas37ULWNv8eXKeBQqC9g9xaezRl7QUeitf4qUxbyZWheM2FuB0D30vtA4CUtPZKb7m9/6ONzBVpHXuUWnV9QAAAA==',
         alt: '02 · Four A-Level Programme students outdoors on campus grounds',
-        width: 6000,
-        height: 4000,
+        width: 1600,
+        height: 1066,
         focal: { x: 0.5, y: 0.24 },
         isFiller: false,
       },
       {
-        src: '/media/project-04-alevel-3.jpg',
+        src: '/media/project-04-alevel-3-1600.webp',
+        src800: '/media/project-04-alevel-3-800.webp',
+        src1600: '/media/project-04-alevel-3-1600.webp',
+        blurSrc:
+          'data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAABQBACdASoYABAAPt1apkyopSOiMAgBEBuJbACdMoAlrhb/Xr0SJsRiWEgIAPRytgVLTCWSrdSdxeWXbFoO5RLj2QhC+oqUlFNZjrFOiMQxlXgsOLxHNW8tMkzIlnbc97KT9GhCxQrrPDFIeNRYf3F7a7XUbd4rtN4p1QUr/cnapHfBt/KH/Hn5rlU48kB3v3Sc51qx/L0HwVTk90bKVVeLFaL1+g+2e9sFoYizWptn+XJqfghmv+BOzWcWh+3xleoDf3oLjHVN/pVN+z7/9MY6f4thBsJVHW8XvFLN/E/AAA==',
         alt: '03 · Three A-Level Programme students seated together on the garden bench',
-        width: 6000,
-        height: 4000,
+        width: 1600,
+        height: 1066,
         focal: { x: 0.5, y: 0.24 },
         isFiller: false,
       },
       {
-        src: '/media/project-04-alevel-4.jpg',
+        src: '/media/project-04-alevel-4-1600.webp',
+        src800: '/media/project-04-alevel-4-800.webp',
+        src1600: '/media/project-04-alevel-4-1600.webp',
+        blurSrc:
+          'data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAACwBQCdASoYABIAPt1kp0+opSMiKAqpEBuJZACxH49GAZ3+c0S6VGNk18/jxOL3KiFAk9Xv4sAA/u7qkSTIyUxOSrdtZIKMVMIHoLoF7rT1Cazy40eI5rnURIJO3OlubvlsLetw3WFoO/wXZPb9XdMzE8K86sRuOLYNNthSvaDXwkZZ/L1PBxYW3pa/naCjmtaBu65nb0TZmomZ5zuKTnUv7fzZlaGkMONZPcu2wx/MyC2AIf5PKvMMZb2cm2uH8c9ayTmay2A04hwyQgrfMN4bf81+bHt+sJx9U2vvdVHNhBJ84AA=',
         alt: '04 · Full A-Level Programme student group outside the main hall',
-        width: 5600,
-        height: 4000,
+        width: 1600,
+        height: 1142,
         focal: { x: 0.5, y: 0.3 },
         isFiller: false,
       },

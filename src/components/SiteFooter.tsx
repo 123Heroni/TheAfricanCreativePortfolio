@@ -54,10 +54,22 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
           className="jx-contact jx-surface-bright"
         >
           <div className="jx-contact__inner">
-            <h2
+            <motion.h2
               id="contact-h"
               aria-label={fullHeadingText}
               className="jx-contact__h2 jx-contact__h2-wrap"
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, y: 28, rotate: -1.4 }
+              }
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.65, ease: CINEMA_EASE }
+              }
             >
               <span aria-hidden="true" className="jx-contact__h2-ghost">
                 {prefix}{' '}
@@ -73,7 +85,7 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
                   <span className="jx-typing-cursor" aria-hidden="true" />
                 )}
               </span>
-            </h2>
+            </motion.h2>
 
             <motion.div
               className="jx-contact__follow"
@@ -129,6 +141,18 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
       <footer className="jx-footer">
         <div className="jx-footer__inner">
           <span className="jx-footer__name">{site.name.toUpperCase()}</span>
+          <span className="jx-footer__studio">
+            <span>{site.studio.creditPrefix}</span>
+            <img
+              src={site.studio.markSrc}
+              alt=""
+              aria-hidden="true"
+              width={22}
+              height={22}
+              className="jx-footer__logo"
+            />
+            <strong>{site.studio.name}</strong>
+          </span>
           <span className="jx-footer__year">{uiCopy.copyrightYear}</span>
         </div>
       </footer>

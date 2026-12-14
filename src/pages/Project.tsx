@@ -8,6 +8,7 @@ import { SiteHeader } from '../components/SiteHeader';
 import { SkipLink } from '../components/SkipLink';
 import {
   CINEMA_EASE,
+  HeadingSlide,
   ShutterReveal,
   Unveil,
   VIEWPORT_ONCE,
@@ -17,6 +18,7 @@ import {
 } from '../components/Unveil';
 import {
   formatFocalPosition,
+  getMediaSrcSet,
   getNextProject,
   getProjectBySlug,
   splitTitleAccent,
@@ -116,9 +118,12 @@ export function Project() {
                   >
                     <img
                       src={project.lead.src}
+                      srcSet={getMediaSrcSet(project.lead)}
+                      sizes={getMediaSrcSet(project.lead) ? '(max-width: 760px) 92vw, 1280px' : undefined}
                       alt={project.lead.alt}
                       width={project.lead.width}
                       height={project.lead.height}
+                      fetchPriority="high"
                       decoding="async"
                       style={{ objectPosition: formatFocalPosition(project.lead.focal) }}
                     />
@@ -137,16 +142,20 @@ export function Project() {
         {/* PROJECT DETAILS */}
         <section aria-label="Project details" className="jx-proj-details">
           <Unveil className="jx-detail-row">
-            <h2 className="jx-detail-row__label" style={{ color: '#FF5A1F' }}>
-              {uiCopy.projectLabels.brief}
-            </h2>
+            <HeadingSlide>
+              <h2 className="jx-detail-row__label" style={{ color: '#FF5A1F' }}>
+                {uiCopy.projectLabels.brief}
+              </h2>
+            </HeadingSlide>
             <p className="jx-detail-row__serif">{project.brief}</p>
           </Unveil>
 
           <Unveil className="jx-detail-row">
-            <h2 className="jx-detail-row__label" style={{ color: '#FF2D87' }}>
-              {uiCopy.projectLabels.contribution}
-            </h2>
+            <HeadingSlide>
+              <h2 className="jx-detail-row__label" style={{ color: '#FF2D87' }}>
+                {uiCopy.projectLabels.contribution}
+              </h2>
+            </HeadingSlide>
             <ul className="jx-did-list">
               {project.contribution.map((item, idx) => (
                 <li key={item} className="did">
@@ -160,17 +169,21 @@ export function Project() {
           </Unveil>
 
           <Unveil className="jx-detail-row">
-            <h2 className="jx-detail-row__label" style={{ color: '#E8FF3A' }}>
-              {uiCopy.projectLabels.deliverable}
-            </h2>
+            <HeadingSlide>
+              <h2 className="jx-detail-row__label" style={{ color: '#E8FF3A' }}>
+                {uiCopy.projectLabels.deliverable}
+              </h2>
+            </HeadingSlide>
             <p className="jx-detail-row__body">{project.deliverable}</p>
           </Unveil>
 
           {project.clips.length > 0 && (
             <Unveil className="jx-proj-gallery">
-              <h2 className="jx-detail-row__label" style={{ color: '#FF2D87' }}>
-                {uiCopy.projectLabels.clips}
-              </h2>
+              <HeadingSlide>
+                <h2 className="jx-detail-row__label" style={{ color: '#FF2D87' }}>
+                  {uiCopy.projectLabels.clips}
+                </h2>
+              </HeadingSlide>
               <div className="jx-proj-clips__grid">
                 {project.clips.map((clip, idx) => (
                   <div
@@ -193,9 +206,11 @@ export function Project() {
 
           {project.gallery.length > 0 && (
             <Unveil className="jx-proj-gallery">
-              <h2 className="jx-detail-row__label" style={{ color: '#00D1B2' }}>
-                {uiCopy.projectLabels.gallery}
-              </h2>
+              <HeadingSlide>
+                <h2 className="jx-detail-row__label" style={{ color: '#00D1B2' }}>
+                  {uiCopy.projectLabels.gallery}
+                </h2>
+              </HeadingSlide>
               <div className="jx-proj-gallery__grid">
                 {project.gallery.map((image) => (
                   <figure
@@ -205,6 +220,8 @@ export function Project() {
                     <div className="jx-proj-gallery__frame">
                       <img
                         src={image.src}
+                        srcSet={getMediaSrcSet(image)}
+                        sizes={getMediaSrcSet(image) ? '(max-width: 760px) 92vw, 640px' : undefined}
                         alt={image.alt}
                         width={image.width}
                         height={image.height}
@@ -224,9 +241,11 @@ export function Project() {
 
           {project.credits.length > 0 && (
             <Unveil className="jx-detail-row">
-              <h2 className="jx-detail-row__label" style={{ color: '#CFC6BC' }}>
-                {uiCopy.projectLabels.credits}
-              </h2>
+              <HeadingSlide>
+                <h2 className="jx-detail-row__label" style={{ color: '#CFC6BC' }}>
+                  {uiCopy.projectLabels.credits}
+                </h2>
+              </HeadingSlide>
               <ul className="jx-did-list">
                 {project.credits.map((credit) => (
                   <li

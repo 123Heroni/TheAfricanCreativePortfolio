@@ -56,7 +56,14 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
       }}
     >
       <Link to="/" className="jx-wordmark" onClick={handleWordmarkClick}>
-        <span className="jx-wordmark__dot rec" aria-hidden="true" />
+        <img
+          src={site.studio.markSrc}
+          alt=""
+          aria-hidden="true"
+          width={26}
+          height={26}
+          className="jx-wordmark__logo"
+        />
         <span>{site.name.toUpperCase()}</span>
       </Link>
 
