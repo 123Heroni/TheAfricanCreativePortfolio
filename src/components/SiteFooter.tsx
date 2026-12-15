@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react';
 import { site, uiCopy } from '../content';
 import { sliceTypedHeadline } from '../utils/programme';
 import { Arrow } from './Arrow';
+import { CrossingCircles } from './CrossingCircles';
 import { CINEMA_EASE } from './Unveil';
 
 type SiteFooterProps = {
@@ -53,6 +54,7 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
           aria-labelledby="contact-h"
           className="jx-contact jx-surface-bright"
         >
+          <CrossingCircles sectionRef={contactRef} />
           <div className="jx-contact__inner">
             <motion.h2
               id="contact-h"

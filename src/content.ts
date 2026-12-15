@@ -128,14 +128,13 @@ export const site = {
     isFiller: false,
   } as MediaImage,
   portrait: {
-    src: '/media/about-bg-1600.webp',
+    src: '/media/about-bg-800.webp',
     src800: '/media/about-bg-800.webp',
-    src1600: '/media/about-bg-1600.webp',
     blurSrc:
       'data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAAAwBwCdASoYACQAPt1oqlCopiOiqrgIARAbiUAXZnfN7ZaNGM8jTnj6gLInLjIVZFMO/emR7wiDbsWS3P194Yv4NQAA/fsmzTqXUdD0nI8+K1GJ6wmED3KEns8l8/m28mQwAnz5rdClsTyiBuu4EpgVDP96thBJeC6emjC027Lx6woZTQ82WjLCXVtLebfTbz5r3yUkVwLC/11QDcSREtnnIgnltM2HQzqEdjBKqjTGOj3+ltXlKbF33Fy0tP2/BpR7tWlh1ak0jZtjYw3fesy/jcKXD+l9u+KLN9WgjMaM+j1G8BP+Asp41uS1L0mGIvy9HIwU+2t8LghGAb5UB5Vl6QLZVqOSbq1Lf2NKQDbYGbp+wCJAJAg+wLgAAA==',
     alt: 'Portrait of Joshua Ajeigbe in dark pinstripe suit',
-    width: 1600,
-    height: 2390,
+    width: 800,
+    height: 1195,
     focal: { x: 0.5, y: 0.14 },
     isFiller: false,
   } as MediaImage,

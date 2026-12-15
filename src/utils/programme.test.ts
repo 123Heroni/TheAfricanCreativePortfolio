@@ -64,7 +64,7 @@ test('published projects, showreel, portrait, and Instagram CTA are wired cleanl
   assert.equal(site.homeImage?.src, '/media/hero-bg-1600.webp');
   assert.equal(site.homeImage?.src800, '/media/hero-bg-800.webp');
   assert.ok(site.homeImage?.blurSrc?.startsWith('data:image/webp;base64,'));
-  assert.equal(site.portrait?.src, '/media/about-bg-1600.webp');
+  assert.equal(site.portrait?.src, '/media/about-bg-800.webp');
   assert.equal(site.portrait?.src800, '/media/about-bg-800.webp');
   assert.equal(site.showreel?.src, '/media/showreel.mp4');
   assert.equal(site.showreel?.isFiller, false);
@@ -305,7 +305,7 @@ test('isPreviewLoadingQueryActive and getMediaSrcSet parse query params and imag
   assert.equal(isPreviewLoadingQueryActive('', '#/'), false);
 
   assert.equal(getMediaSrcSet(site.homeImage), '/media/hero-bg-800.webp 800w, /media/hero-bg-1600.webp 1600w');
-  assert.equal(getMediaSrcSet(site.portrait), '/media/about-bg-800.webp 800w, /media/about-bg-1600.webp 1600w');
+  assert.equal(getMediaSrcSet(site.portrait), '/media/about-bg-800.webp 800w');
   assert.equal(getMediaSrcSet(projects[0].lead), undefined);
 });
 
