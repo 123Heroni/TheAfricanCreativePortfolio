@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Instagram } from 'lucide-react';
+import { Check, Instagram, MessageCircle, Phone } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { site, uiCopy } from '../content';
 import { sliceTypedHeadline } from '../utils/programme';
@@ -56,86 +56,137 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
         >
           <CrossingCircles sectionRef={contactRef} />
           <div className="jx-contact__inner">
-            <motion.h2
-              id="contact-h"
-              aria-label={fullHeadingText}
-              className="jx-contact__h2 jx-contact__h2-wrap"
-              initial={
-                shouldReduceMotion
-                  ? false
-                  : { opacity: 0, y: 28, rotate: -1.4 }
-              }
-              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 'some' }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.65, ease: CINEMA_EASE }
-              }
-            >
-              <span aria-hidden="true" className="jx-contact__h2-ghost">
-                {prefix}{' '}
-                <span className="jx-contact__serif">{accent}</span>
-              </span>
-              <span aria-hidden="true" className="jx-contact__h2-live">
-                {typedPrefix}
-                {hasSpace ? ' ' : ''}
-                {typedAccent && (
-                  <span className="jx-contact__serif">{typedAccent}</span>
-                )}
-                {!isComplete && (
-                  <span className="jx-typing-cursor" aria-hidden="true" />
-                )}
-              </span>
-            </motion.h2>
+            <div className="jx-contact__content">
+              <p className="jx-availability-badge">
+                <Check size={15} strokeWidth={3} aria-hidden="true" />
+                <span>{uiCopy.availabilityBadge}</span>
+              </p>
 
-            <motion.div
-              className="jx-contact__follow"
-              initial={false}
-              animate={
-                isComplete
-                  ? { opacity: 1, y: 0, pointerEvents: 'auto' as const }
-                  : { opacity: 0, y: 18, pointerEvents: 'none' as const }
-              }
-              transition={{ duration: 0.45, ease: CINEMA_EASE }}
-            >
-              <div className="jx-contact__cta-row">
-                <motion.div
-                  animate={
-                    isComplete && !shouldReduceMotion
-                      ? { y: [0, -10, 0, -5, 0] }
-                      : { y: 0 }
-                  }
-                  transition={{
-                    duration: 1.25,
-                    delay: 0.2,
-                    repeat: Infinity,
-                    repeatDelay: 0.75,
-                    ease: 'easeInOut',
-                  }}
-                >
-                  <a href={`mailto:${site.email}`} className="btn btn--dark">
-                    <span>{uiCopy.contactButton}</span>
-                    <Arrow />
-                  </a>
-                </motion.div>
-                {site.profiles.map((profile) => (
+              <motion.h2
+                id="contact-h"
+                aria-label={fullHeadingText}
+                className="jx-contact__h2 jx-contact__h2-wrap"
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { opacity: 0, y: 28, rotate: -1.4 }
+                }
+                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.65, ease: CINEMA_EASE }
+                }
+              >
+                <span aria-hidden="true" className="jx-contact__h2-ghost">
+                  {prefix}{' '}
+                  <span className="jx-contact__serif">{accent}</span>
+                </span>
+                <span aria-hidden="true" className="jx-contact__h2-live">
+                  {typedPrefix}
+                  {hasSpace ? ' ' : ''}
+                  {typedAccent && (
+                    <span className="jx-contact__serif">{typedAccent}</span>
+                  )}
+                  {!isComplete && (
+                    <span className="jx-typing-cursor" aria-hidden="true" />
+                  )}
+                </span>
+              </motion.h2>
+
+              <motion.div
+                className="jx-contact__follow"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.5, delay: 0.12, ease: CINEMA_EASE }
+                }
+              >
+                <ol className="jx-booking-steps" aria-label="How booking works">
+                  {uiCopy.bookingSteps.map((step) => (
+                    <li key={step.number} className="jx-booking-step">
+                      <span className="jx-booking-step__num">{step.number}</span>
+                      <div className="jx-booking-step__body">
+                        <strong className="jx-booking-step__title">
+                          {step.title}
+                        </strong>
+                        <p className="jx-booking-step__detail">{step.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="jx-contact__cta-row">
+                  <motion.div
+                    animate={
+                      isComplete && !shouldReduceMotion
+                        ? { y: [0, -10, 0, -5, 0] }
+                        : { y: 0 }
+                    }
+                    transition={{
+                      duration: 1.25,
+                      delay: 0.2,
+                      repeat: Infinity,
+                      repeatDelay: 0.75,
+                      ease: 'easeInOut',
+                    }}
+                  >
+                    <a href={`mailto:${site.email}`} className="btn btn--dark">
+                      <span>{uiCopy.contactButton}</span>
+                      <Arrow />
+                    </a>
+                  </motion.div>
+
                   <a
-                    key={profile.url}
-                    href={profile.url}
-                    className="btn btn--outline-dark"
+                    href={site.whatsappUrl}
+                    className="btn btn--whatsapp"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Instagram size={18} aria-hidden="true" />
-                    <span>{profile.label}</span>
+                    <MessageCircle size={18} aria-hidden="true" />
+                    <span>{uiCopy.whatsappButton}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
-                ))}
-                <p className="jx-contact__email">{site.email}</p>
-              </div>
-              <p className="jx-contact__location">{site.location}</p>
-            </motion.div>
+
+                  {site.profiles.map((profile) => (
+                    <a
+                      key={profile.url}
+                      href={profile.url}
+                      className="btn btn--outline-dark"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Instagram size={18} aria-hidden="true" />
+                      <span>{profile.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+
+                <div className="jx-contact__details">
+                  <a href={site.phoneHref} className="jx-contact__phone">
+                    <Phone size={16} aria-hidden="true" />
+                    <span>
+                      {uiCopy.phoneLabel} <strong>{site.phoneDisplay}</strong>
+                    </span>
+                  </a>
+                  <span aria-hidden="true" className="jx-contact__sep">
+                    ·
+                  </span>
+                  <a href={`mailto:${site.email}`} className="jx-contact__email">
+                    {site.email}
+                  </a>
+                  <span aria-hidden="true" className="jx-contact__sep">
+                    ·
+                  </span>
+                  <span className="jx-contact__location">{site.location}</span>
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
       )}
@@ -155,6 +206,17 @@ export function SiteFooter({ showContact = false }: SiteFooterProps) {
             />
             <strong>{site.studio.name}</strong>
           </span>
+          {site.profiles[0] && (
+            <a
+              href={site.profiles[0].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="jx-footer__link"
+            >
+              <Instagram size={15} aria-hidden="true" />
+              <span>{site.profiles[0].label}</span>
+            </a>
+          )}
           <span className="jx-footer__year">{uiCopy.copyrightYear}</span>
         </div>
       </footer>

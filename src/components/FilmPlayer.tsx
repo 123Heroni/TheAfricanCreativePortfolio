@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import type { Film, ProjectPalette } from '../content';
 import { uiCopy } from '../content';
-import { formatFocalPosition, getEmbedUrl } from '../utils/programme';
+import {
+  formatFocalPosition,
+  getEmbedUrl,
+  getExternalWatchUrl,
+} from '../utils/programme';
 
 type FilmPlayerProps = {
   film: Film;
@@ -20,24 +24,37 @@ export function FilmPlayer({
 }: FilmPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const embedUrl = getEmbedUrl(film);
+  const watchUrl = getExternalWatchUrl(film);
   const isVertical = film.poster.height > film.poster.width;
 
   if (playing) {
     return (
       <div className="jx-proj-player-btn" style={{ background: '#000000' }}>
         <div className="jx-video-active">
-          <button
-            type="button"
-            className="jx-video-close"
-            onClick={() => setPlaying(false)}
-          >
-            {uiCopy.projectLabels.closePlayerLabel}
-          </button>
+          <div className="jx-video-controls">
+            {watchUrl && (
+              <a
+                href={watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="jx-video-external"
+              >
+                {uiCopy.projectLabels.watchOnYouTube} ↗
+              </a>
+            )}
+            <button
+              type="button"
+              className="jx-video-close"
+              onClick={() => setPlaying(false)}
+            >
+              {uiCopy.projectLabels.closePlayerLabel}
+            </button>
+          </div>
           {embedUrl ? (
             <iframe
               src={embedUrl}
               title={title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />

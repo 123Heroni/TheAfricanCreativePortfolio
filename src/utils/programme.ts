@@ -66,12 +66,31 @@ export function formatFocalPosition(focal?: { x: number; y: number }): string {
 
 export function getEmbedUrl(film: Film): string | null {
   if (film.provider === 'youtube' && film.id) {
-    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(film.id)}?autoplay=1&rel=0`;
+    return `https://www.youtube.com/embed/${encodeURIComponent(film.id)}?autoplay=1&rel=0&playsinline=1`;
   }
   if (film.provider === 'vimeo' && film.id) {
     return `https://player.vimeo.com/video/${encodeURIComponent(film.id)}?autoplay=1`;
   }
   return null;
+}
+
+export function getExternalWatchUrl(film: Film): string | null {
+  if (film.provider === 'youtube' && film.id) {
+    return `https://youtu.be/${encodeURIComponent(film.id)}`;
+  }
+  if (film.provider === 'vimeo' && film.id) {
+    return `https://vimeo.com/${encodeURIComponent(film.id)}`;
+  }
+  return null;
+}
+
+export function formatProjectMetaLine(project: Pick<Project, 'role' | 'client' | 'title' | 'year'>): string {
+  const showClient =
+    Boolean(project.client) &&
+    project.client.toLowerCase() !== project.title.toLowerCase();
+  return showClient
+    ? `${project.role} · ${project.client} · ${project.year}`
+    : `${project.role} · ${project.year}`;
 }
 
 /**
@@ -249,8 +268,8 @@ export function getShowreelPlaybackQueue(
   hasReel: boolean,
 ): ShowreelQueueStep[] {
   const queue: ShowreelQueueStep[] = [];
-  if (hasIdentVideo) queue.push('ident');
   if (hasReel) queue.push('reel');
+  if (hasIdentVideo) queue.push('ident');
   return queue;
 }
 

@@ -5,9 +5,11 @@ import {
   computeHoverCardPosition,
   formatFocalPosition,
   formatProjectCount,
+  formatProjectMetaLine,
   getCountdownBeat,
   getDemoLoadDurationMs,
   getEmbedUrl,
+  getExternalWatchUrl,
   getMediaSrcSet,
   getNextProject,
   getProjectBySlug,
@@ -60,25 +62,28 @@ test('getNextProject advances through published entries and wraps around', () =>
   );
 });
 
-test('published projects, showreel, portrait, and Instagram CTA are wired cleanly', () => {
+test('published projects, showreel, portrait, role, phone, and clean Instagram CTA are wired cleanly', () => {
+  assert.equal(site.role, 'Video producer & editor');
+  assert.equal(site.phoneDisplay, '+234 913 503 3564');
+  assert.equal(site.whatsappUrl, 'https://wa.me/2349135033564');
   assert.equal(site.homeImage?.src, '/media/hero-bg-1600.webp');
   assert.equal(site.homeImage?.src800, '/media/hero-bg-800.webp');
   assert.ok(site.homeImage?.blurSrc?.startsWith('data:image/webp;base64,'));
   assert.equal(site.portrait?.src, '/media/about-bg-800.webp');
   assert.equal(site.portrait?.src800, '/media/about-bg-800.webp');
   assert.equal(site.showreel?.src, '/media/showreel.mp4');
+  assert.equal(site.showreel?.poster.src, '/media/showreel-poster-frame.jpg');
   assert.equal(site.showreel?.isFiller, false);
-  assert.ok(
-    site.profiles.some((profile) =>
-      profile.url.includes('instagram.com/the_african_creative'),
-    ),
-  );
+  assert.equal(site.profiles[0]?.url, 'https://www.instagram.com/the_african_creative');
+  assert.equal(site.profiles.some((p) => p.url.includes('lqvp')), false);
+
   for (const project of getPublishedProjects(projects)) {
     assert.equal(hasProjectMedia(project), true);
     assert.ok(getProjectLeadImage(project)?.src);
   }
   const alevel = getProjectBySlug(projects, 'a-level-programme-photography');
   assert.ok(alevel);
+  assert.equal(alevel.title, 'A-Level Programme Coverage');
   assert.equal(alevel.lead?.src, '/media/project-04-alevel-1-1600.webp');
   assert.equal(alevel.lead?.src800, '/media/project-04-alevel-1-800.webp');
   assert.ok(alevel.lead?.blurSrc?.startsWith('data:image/webp;base64,'));
@@ -95,10 +100,13 @@ test('published projects, showreel, portrait, and Instagram CTA are wired cleanl
   assert.ok(alevel.gallery.every((img) => img.isFiller === false && Boolean(img.src800) && Boolean(img.blurSrc)));
 
   const report = getProjectBySlug(projects, 'bowen-university-report-film-2026');
+  assert.equal(report?.title, '2026 Report Film');
+  assert.equal(report?.client, 'Bowen University');
   assert.equal(report?.film?.provider, 'youtube');
   assert.equal(report?.film?.id, 'G456wPGoCog');
 
   const salome = getProjectBySlug(projects, 'salome-hope-foundation');
+  assert.equal(salome?.title, 'Salome Hope Foundation');
   assert.equal(salome?.film?.provider, 'file');
   assert.equal(salome?.film?.src, '/media/project-02-salome.mp4');
   assert.equal(salome?.film?.isFiller, false);
@@ -107,11 +115,13 @@ test('published projects, showreel, portrait, and Instagram CTA are wired cleanl
   assert.equal(salome?.lead?.isFiller, false);
 
   const choir = getProjectBySlug(projects, 'bowen-university-choir-concert');
+  assert.equal(choir?.title, 'Choir Concert Film');
   assert.equal(choir?.film?.provider, 'youtube');
-  assert.equal(choir?.film?.id, 'JNrnv2dac74');
+  assert.equal(choir?.film?.id, 'ilx8pav7ERM');
+  assert.equal(choir?.externalUrl, 'https://youtu.be/ilx8pav7ERM');
   assert.deepEqual(
     choir?.clips.map((c) => c.id),
-    ['ilx8pav7ERM', '3V-TvUrsHmA'],
+    ['3V-TvUrsHmA', 'JNrnv2dac74'],
   );
 
   for (const project of getPublishedProjects(projects)) {
@@ -125,27 +135,46 @@ test('formatFocalPosition converts normalized focal point to CSS percentages', (
   assert.equal(formatFocalPosition({ x: 1.5, y: -0.2 }), '100% 0%');
 });
 
-test('getEmbedUrl generates privacy-enhanced YouTube and Vimeo URLs', () => {
+test('getEmbedUrl and getExternalWatchUrl generate YouTube, Vimeo, and watch URLs cleanly', () => {
   const poster = { src: '/poster.jpg', alt: 'Poster', width: 1600, height: 900 };
   assert.equal(
     getEmbedUrl({ provider: 'youtube', id: 'abc123', poster }),
-    'https://www.youtube-nocookie.com/embed/abc123?autoplay=1&rel=0',
+    'https://www.youtube.com/embed/abc123?autoplay=1&rel=0&playsinline=1',
+  );
+  assert.equal(
+    getExternalWatchUrl({ provider: 'youtube', id: 'abc123', poster }),
+    'https://youtu.be/abc123',
   );
   assert.equal(
     getEmbedUrl({ provider: 'vimeo', id: '987654', poster }),
     'https://player.vimeo.com/video/987654?autoplay=1',
   );
   assert.equal(
+    getExternalWatchUrl({ provider: 'vimeo', id: '987654', poster }),
+    'https://vimeo.com/987654',
+  );
+  assert.equal(
     getEmbedUrl({ provider: 'file', src: '/video.mp4', poster }),
+    null,
+  );
+  assert.equal(
+    getExternalWatchUrl({ provider: 'file', src: '/video.mp4', poster }),
     null,
   );
 });
 
+test('formatProjectMetaLine moves client credit below work-first titles without repeating matching titles', () => {
+  const report = getProjectBySlug(projects, 'bowen-university-report-film-2026')!;
+  const salome = getProjectBySlug(projects, 'salome-hope-foundation')!;
+  assert.equal(formatProjectMetaLine(report), 'Producer · Bowen University · 2026');
+  assert.equal(formatProjectMetaLine(salome), 'Video editor and content manager · Since February 2026');
+});
+
 test('splitTitleAccent balances title into two lines and highlights trailing word', () => {
-  assert.deepEqual(splitTitleAccent('Bowen University Report Video 2026'), {
-    line1: 'Bowen University Report',
-    line2Prefix: 'Video',
-    accent: '2026',
+  assert.deepEqual(splitTitleAccent('2026 Report Film'), {
+    line1: '2026 Report',
+    line2Prefix: '',
+    accent: 'Film',
   });
   assert.deepEqual(splitTitleAccent('Bowen University Choir Concert'), {
     line1: 'Bowen University',
@@ -309,15 +338,15 @@ test('isPreviewLoadingQueryActive and getMediaSrcSet parse query params and imag
   assert.equal(getMediaSrcSet(projects[0].lead), undefined);
 });
 
-test('The African Creative studio mark, ident, and ident-first showreel queue are configured cleanly', () => {
+test('The African Creative studio mark, footage-first showreel queue, and film-frame og:image are configured cleanly', () => {
   assert.equal(site.studio.name, 'The African Creative');
   assert.equal(site.studio.creditPrefix, 'A production of');
   assert.equal(site.studio.markSrc, '/media/studio-logo-mark.png');
   assert.equal(site.studio.ident.src, '/media/studio-ident.mp4');
   assert.equal(site.studio.ident.posterSrc, '/media/studio-ident-poster.webp');
-  assert.equal(site.seo.ogImage, '/media/studio-logo.jpeg');
+  assert.equal(site.seo.ogImage, '/media/og-share.jpg');
 
-  assert.deepEqual(getShowreelPlaybackQueue(true, true), ['ident', 'reel']);
+  assert.deepEqual(getShowreelPlaybackQueue(true, true), ['reel', 'ident']);
   assert.deepEqual(getShowreelPlaybackQueue(true, false), ['ident']);
   assert.deepEqual(getShowreelPlaybackQueue(false, true), ['reel']);
 });

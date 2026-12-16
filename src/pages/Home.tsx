@@ -28,6 +28,7 @@ import {
 import {
   formatFocalPosition,
   formatProjectCount,
+  formatProjectMetaLine,
   getMediaSrcSet,
   getPublishedProjects,
   isPreviewLoadingQueryActive,
@@ -437,9 +438,7 @@ export function Home() {
                         >
                           {project.number}
                         </span>
-                        <span>
-                          {project.role} · {project.year}
-                        </span>
+                        <span>{formatProjectMetaLine(project)}</span>
                       </motion.p>
                       <motion.h3 className="ptitle" variants={sequenceItem}>
                         {project.title}

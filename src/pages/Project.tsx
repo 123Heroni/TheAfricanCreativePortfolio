@@ -259,6 +259,27 @@ export function Project() {
               </ul>
             </Unveil>
           )}
+
+          {project.externalUrl && (
+            <Unveil className="jx-detail-row">
+              <HeadingSlide>
+                <h2 className="jx-detail-row__label" style={{ color: '#E8FF3A' }}>
+                  {uiCopy.projectLabels.externalLink}
+                </h2>
+              </HeadingSlide>
+              <div>
+                <a
+                  href={project.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--outline"
+                >
+                  <span>{uiCopy.projectLabels.watchOnYouTube}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </Unveil>
+          )}
         </section>
 
         {/* YELLOW PROCESS TICKER */}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
 import {
   AnimatePresence,
   motion,
@@ -27,6 +28,7 @@ const CARD_HEIGHT = 272;
 
 export function WhatIMake() {
   const shouldReduceMotion = useReducedMotion();
+  const [isExpanded, setIsExpanded] = useState(false);
   const [canHover, setCanHover] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [openTouchNumber, setOpenTouchNumber] = useState<string | null>(null);
@@ -72,6 +74,16 @@ export function WhatIMake() {
     videoEl.currentTime = 0;
     void videoEl.play().catch(() => {});
   }, [openTouchNumber]);
+
+  const handleToggleExpanded = () => {
+    setIsExpanded((prev) => {
+      if (prev) {
+        setActiveService(null);
+        setOpenTouchNumber(null);
+      }
+      return !prev;
+    });
+  };
 
   const syncPointerPosition = (
     clientX: number,
@@ -180,128 +192,188 @@ export function WhatIMake() {
 
   return (
     <section aria-labelledby="make-h" className="jx-make">
-      <div className="jx-make__grid">
-        <div className="jx-make__left">
-          <HeadingSlide>
-            <h2 id="make-h" className="jx-make__h2">
-              {uiCopy.whatIMakeHeading}{' '}
-              <span style={{ color: '#FF2D87' }}>
-                {uiCopy.whatIMakeAccent}
-              </span>
-            </h2>
-          </HeadingSlide>
-          <Unveil delay={0.08}>
-            <p className="jx-make__lead">{uiCopy.whatIMakeLead}</p>
-          </Unveil>
+      <div className="jx-make__card">
+        <div className="jx-make__card-head">
+          <div className="jx-make__intro">
+            <HeadingSlide>
+              <h2 id="make-h" className="jx-make__h2">
+                {uiCopy.whatIMakeHeading}{' '}
+                <span style={{ color: '#FF2D87' }}>
+                  {uiCopy.whatIMakeAccent}
+                </span>
+              </h2>
+            </HeadingSlide>
+            <Unveil delay={0.08}>
+              <p className="jx-make__quote">{uiCopy.processCaption}</p>
+            </Unveil>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn--yellow jx-make__toggle"
+            aria-expanded={isExpanded}
+            aria-controls="jx-make-services-panel"
+            onClick={handleToggleExpanded}
+          >
+            <span>
+              {isExpanded
+                ? uiCopy.whatIMakeToggleClose
+                : uiCopy.whatIMakeToggleOpen}
+            </span>
+            <ChevronDown
+              size={20}
+              aria-hidden="true"
+              className={
+                isExpanded
+                  ? 'jx-make__chevron jx-make__chevron--open'
+                  : 'jx-make__chevron'
+              }
+            />
+          </button>
         </div>
 
-        <motion.ul
-          className="jx-make__list"
-          variants={sequenceContainer}
-          initial={shouldReduceMotion ? false : 'hidden'}
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          onPointerLeave={handleListLeave}
-        >
-          {services.map((service) => {
-            const isTouchOpen = !canHover && openTouchNumber === service.number;
-            return (
-              <motion.li
-                key={service.number}
-                className={`svc ${service.colorClass}${isTouchOpen ? ' svc--open' : ''}`}
-                variants={tiltedRowItem}
-                onPointerEnter={(event) => handleRowEnter(service, event)}
-                onPointerMove={handleRowMove}
-              >
-                {canHover ? (
-                  <>
-                    <span className="svc__num">{service.number}</span>
-                    <div className="svc__body">
-                      <h3 className="svc__title">{service.title}</h3>
-                      <p className="svcline">{service.line}</p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="svc__touch-wrap">
-                    <button
-                      type="button"
-                      className="svc__tap-trigger"
-                      aria-expanded={isTouchOpen}
-                      onClick={() =>
-                        setOpenTouchNumber((curr) =>
-                          toggleTouchServiceNumber(curr, service.number),
-                        )
-                      }
-                    >
-                      <span className="svc__num">{service.number}</span>
-                      <span className="svc__body">
-                        <span className="svc__title svc__title--block">
-                          {service.title}
-                        </span>
-                        <span className="svcline svcline--block">
-                          {service.line}
-                        </span>
-                        <span className="svc__peek-hint">
-                          {getTapPeekLabel(isTouchOpen)}
-                        </span>
-                      </span>
-                    </button>
+        <AnimatePresence initial={false}>
+          {isExpanded && (
+            <motion.div
+              id="jx-make-services-panel"
+              className="jx-make__drawer"
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 1, height: 'auto' }
+                  : { opacity: 0, height: 0 }
+              }
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, height: 0 }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.35, ease: CINEMA_EASE }
+              }
+            >
+              <p className="jx-make__lead">{uiCopy.whatIMakeLead}</p>
 
-                    <AnimatePresence initial={false}>
-                      {isTouchOpen && (
-                        <motion.div
-                          key={`touch-card-${service.number}`}
-                          className="jx-touch-polaroid"
-                          initial={
-                            shouldReduceMotion
-                              ? { opacity: 1, scale: 1, rotate: service.tilt }
-                              : {
-                                  opacity: 0,
-                                  scale: 0.72,
-                                  rotate: service.tilt - 16,
-                                  y: -10,
+              <motion.ul
+                className="jx-make__list"
+                variants={sequenceContainer}
+                initial={shouldReduceMotion ? false : 'hidden'}
+                animate="visible"
+                viewport={VIEWPORT_ONCE}
+                onPointerLeave={handleListLeave}
+              >
+                {services.map((service) => {
+                  const isTouchOpen =
+                    !canHover && openTouchNumber === service.number;
+                  return (
+                    <motion.li
+                      key={service.number}
+                      className={`svc ${service.colorClass}${isTouchOpen ? ' svc--open' : ''}`}
+                      variants={tiltedRowItem}
+                      onPointerEnter={(event) => handleRowEnter(service, event)}
+                      onPointerMove={handleRowMove}
+                    >
+                      {canHover ? (
+                        <>
+                          <span className="svc__num">{service.number}</span>
+                          <div className="svc__body">
+                            <h3 className="svc__title">{service.title}</h3>
+                            <p className="svcline">{service.line}</p>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="svc__touch-wrap">
+                          <button
+                            type="button"
+                            className="svc__tap-trigger"
+                            aria-expanded={isTouchOpen}
+                            onClick={() =>
+                              setOpenTouchNumber((curr) =>
+                                toggleTouchServiceNumber(curr, service.number),
+                              )
+                            }
+                          >
+                            <span className="svc__num">{service.number}</span>
+                            <span className="svc__body">
+                              <span className="svc__title svc__title--block">
+                                {service.title}
+                              </span>
+                              <span className="svcline svcline--block">
+                                {service.line}
+                              </span>
+                              <span className="svc__peek-hint">
+                                {getTapPeekLabel(isTouchOpen)}
+                              </span>
+                            </span>
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {isTouchOpen && (
+                              <motion.div
+                                key={`touch-card-${service.number}`}
+                                className="jx-touch-polaroid"
+                                initial={
+                                  shouldReduceMotion
+                                    ? {
+                                        opacity: 1,
+                                        scale: 1,
+                                        rotate: service.tilt,
+                                      }
+                                    : {
+                                        opacity: 0,
+                                        scale: 0.72,
+                                        rotate: service.tilt - 16,
+                                        y: -10,
+                                      }
                                 }
-                          }
-                          animate={{
-                            opacity: 1,
-                            scale: 1,
-                            rotate: service.tilt,
-                            y: 0,
-                          }}
-                          exit={
-                            shouldReduceMotion
-                              ? { opacity: 0 }
-                              : {
-                                  opacity: 0,
-                                  scale: 0.86,
-                                  y: -6,
-                                  transition: { duration: 0.16, ease: CINEMA_EASE },
+                                animate={{
+                                  opacity: 1,
+                                  scale: 1,
+                                  rotate: service.tilt,
+                                  y: 0,
+                                }}
+                                exit={
+                                  shouldReduceMotion
+                                    ? { opacity: 0 }
+                                    : {
+                                        opacity: 0,
+                                        scale: 0.86,
+                                        y: -6,
+                                        transition: {
+                                          duration: 0.16,
+                                          ease: CINEMA_EASE,
+                                        },
+                                      }
                                 }
-                          }
-                          transition={
-                            shouldReduceMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 320, damping: 18 }
-                          }
-                        >
-                          {renderCardFace(service, touchVideoRef)}
-                        </motion.div>
+                                transition={
+                                  shouldReduceMotion
+                                    ? { duration: 0 }
+                                    : {
+                                        type: 'spring',
+                                        stiffness: 320,
+                                        damping: 18,
+                                      }
+                                }
+                              >
+                                {renderCardFace(service, touchVideoRef)}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       )}
-                    </AnimatePresence>
-                  </div>
-                )}
-              </motion.li>
-            );
-          })}
-        </motion.ul>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <Unveil delay={0.12}>
-        <p className="jx-make__quote">{uiCopy.processCaption}</p>
-      </Unveil>
-
       <AnimatePresence>
-        {canHover && activeService && (
+        {isExpanded && canHover && activeService && (
           <motion.div
             key={activeService.number}
             aria-hidden="true"
